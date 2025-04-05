@@ -12,4 +12,6 @@ import java.util.UUID;
 @Repository
 public interface UserCredentialRepository extends JpaRepository<UserCredentialEntity, UUID>, JpaSpecificationExecutor<UserCredentialEntity> {
     Optional<UserCredentialEntity> findByPhoneNumberAndRole(String phoneNumber, UserRole role);
+
+    void deleteByUserId(UUID userId);
 }

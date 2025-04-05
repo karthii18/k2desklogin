@@ -11,6 +11,7 @@ import com.ideaux.kdesk.login.model.UserLoginResponseDTO;
 import com.ideaux.kdesk.login.repository.OtpEntityRepository;
 import com.ideaux.kdesk.login.repository.UserCredentialRepository;
 import com.ideaux.kdesk.login.util.JwtUtil;
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
@@ -20,6 +21,7 @@ import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
+import java.util.UUID;
 
 import static com.ideaux.kdesk.login.constants.ApplicationConstants.*;
 @Slf4j
@@ -116,6 +118,10 @@ public class LoginService {
         otpEntityRepository.save(otpDetails);
         return otpEntityRepository.save(otpDetails);
 
+    }
+    @Transactional
+    public void remove(UUID userId) {
+        userCredentialRepository.deleteByUserId(userId);
     }
 }
 

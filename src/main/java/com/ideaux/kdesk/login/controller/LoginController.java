@@ -6,10 +6,13 @@ import com.ideaux.kdesk.login.model.UserLoginResponseDTO;
 import com.ideaux.kdesk.login.service.LoginService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
+@Slf4j
 @RestController
 @RequestMapping("/auth")
 @AllArgsConstructor
@@ -31,5 +34,13 @@ public class LoginController {
     @PostMapping("/verifyOtp")
     public UserLoginResponseDTO verifyOtpLogin(@RequestBody SendOTPDTO request)  {
         return loginService.loginThroughOTP(request);
+    }
+
+    @DeleteMapping("/remove/{userId}")
+    @ResponseStatus(HttpStatus.OK)
+    public String create(@PathVariable UUID userId) {
+                loginService.remove(userId);
+        log.info( "Removed user id: {}", userId);
+        return "Removed user id: " + userId;
     }
 }

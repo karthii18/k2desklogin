@@ -9,4 +9,5 @@ import java.util.UUID;
 @Repository
 public interface OtpEntityRepository extends JpaRepository<OtpEntity, UUID> {
     Optional<OtpEntity> findByPhoneNumberAndOtp(String phoneNumber, String otp);
+
 }
