@@ -19,7 +19,7 @@ public class OtpEntity {
     @Id
     @Column(name = "otp_id", nullable = false)
     @GeneratedValue(strategy = GenerationType.UUID)
-    @JdbcTypeCode(SqlTypes.CHAR)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     private UUID otpId;
     private String phoneNumber;
     private String otp;
