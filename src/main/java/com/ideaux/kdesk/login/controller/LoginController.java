@@ -43,4 +43,17 @@ public class LoginController {
         log.info( "Removed user id: {}", userId);
         return "Removed user id: " + userId;
     }
+    @PutMapping("/activate/{userId}")
+    @ResponseStatus(HttpStatus.OK)
+    public UserCredentialDto activateUser(@PathVariable UUID userId) {
+        loginService.remove(userId);
+
+        return loginService.activateUser(userId);
+    }
+    @PutMapping("/block/{userId}")
+    @ResponseStatus(HttpStatus.OK)
+    public UserCredentialDto deActivate(@PathVariable UUID userId) {
+        loginService.remove(userId);
+        return loginService.deActivateUser(userId);
+    }
 }

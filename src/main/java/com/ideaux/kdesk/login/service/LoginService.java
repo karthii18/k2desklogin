@@ -18,10 +18,7 @@ import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Random;
-import java.util.UUID;
+import java.util.*;
 
 import static com.ideaux.kdesk.login.constants.ApplicationConstants.*;
 @Slf4j
@@ -43,11 +40,17 @@ public class LoginService {
 
     public SendOTPDTO processSendOtpRequest(SendOTPDTO request) {
         String mobileNumber = request.getMobileNumber();
-
-
-        UserCredentialEntity user = userCredentialRepository.findByPhoneNumberAndRole(mobileNumber, request.getUserType())
-                .orElseThrow(() -> new RecordNotFoundException("user not found"));
-
+        UserCredentialEntity user;
+        if(request.getUserType()==UserRole.PROVIDER) {
+            user = userCredentialRepository.findByPhoneNumberAndRoleInAndIsActiveTrue(
+                            mobileNumber,
+                            Arrays.asList(UserRole.PROVIDER, UserRole.ADMIN)
+                    )
+                    .orElseThrow(() -> new RecordNotFoundException("user not found"));
+        }else {
+            user = userCredentialRepository.findByPhoneNumberAndRoleAndIsActiveTrue(mobileNumber, request.getUserType())
+                    .orElseThrow(() -> new RecordNotFoundException("user not found"));
+        }
         String email = user.getEmail();
         String otp = generateOtp();
 
@@ -89,7 +92,7 @@ public class LoginService {
 
     public UserLoginResponseDTO loginThroughOTP(SendOTPDTO request) {
         OtpEntity otpDetails = verifyOtp(request.getMobileNumber(), request.getOtp());
-        UserCredentialEntity userCredential = userCredentialRepository.findByPhoneNumberAndRole(otpDetails.getPhoneNumber(), otpDetails.getUserType())
+        UserCredentialEntity userCredential = userCredentialRepository.findByPhoneNumberAndRoleAndIsActiveTrue(otpDetails.getPhoneNumber(), otpDetails.getUserType())
                 .orElseThrow(() -> new RecordNotFoundException("user not found"));
 
         String token = jwtUtil.generateToken(userCredential.getEmail(), userCredential.getRole());
@@ -122,6 +125,20 @@ public class LoginService {
     @Transactional
     public void remove(UUID userId) {
         userCredentialRepository.deleteByUserId(userId);
+    }
+
+    public UserCredentialDto activateUser(UUID userId) {
+    UserCredentialEntity user=userCredentialRepository.findByUserId(userId)
+            .orElseThrow(() -> new RecordNotFoundException("user not found"));
+        user.setActive(true);
+        return modelMapper.map(userCredentialRepository.save(user),UserCredentialDto.class);
+    }
+
+    public UserCredentialDto deActivateUser(UUID userId) {
+        UserCredentialEntity user=userCredentialRepository.findByUserId(userId)
+                .orElseThrow(() -> new RecordNotFoundException("user not found"));
+        user.setActive(false);
+        return modelMapper.map(userCredentialRepository.save(user),UserCredentialDto.class);
     }
 }
 

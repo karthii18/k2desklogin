@@ -29,5 +29,6 @@ public class UserCredentialEntity {
     private String phoneNumber;
     @Enumerated(EnumType.STRING)
     private UserRole role;
+    private boolean isActive=true;
 
 }
