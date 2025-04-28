@@ -62,7 +62,7 @@ public class LoginService {
             return SendOTPDTO
                     .builder()
                     .mobileNumber(mobileNumber)
-                    .userType(request.getUserType())
+                    .userType(user.getRole())
                     .build();
         else throw new BadRequestException(CANNOT_SENT_OTP);
 
