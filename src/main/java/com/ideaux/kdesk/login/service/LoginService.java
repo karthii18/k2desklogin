@@ -30,6 +30,7 @@ public class LoginService {
     private ModelMapper modelMapper;
     private EmailService emailService;
     private JwtUtil jwtUtil;
+    private SmsService smsService;
 
     public UserCredentialDto createRecord(UserCredentialDto dto) {
         return modelMapper.map(
@@ -74,8 +75,9 @@ public class LoginService {
     }
 
     public boolean sendOtp(String otp, String mobileNumber, UserRole UserType) {
-        if ( //twoFactorService.sendOtp(otp,mobileNumber)||
-                true) {
+  if(smsService.sendOtp(mobileNumber,otp))
+  {
+
             otpEntityRepository.save(
                     OtpEntity.builder()
                             .used(false)
@@ -87,7 +89,9 @@ public class LoginService {
             );
             log.info("Send OTP to user {} with otp {}", mobileNumber, otp);
             return true;
-        } else return false;
+  }
+        else return false;
+
     }
 
     public UserLoginResponseDTO loginThroughOTP(SendOTPDTO request) {
